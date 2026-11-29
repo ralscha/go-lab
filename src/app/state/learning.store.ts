@@ -226,7 +226,9 @@ export class LearningStore extends EditorState implements OnDestroy {
 
   toggleBookmark() {
     const id = this.selectedId();
-    this.bookmarks.update(ids => ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id]);
+    this.bookmarks.update((ids) =>
+      ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id],
+    );
     this.persist();
   }
 
@@ -235,7 +237,9 @@ export class LearningStore extends EditorState implements OnDestroy {
     try {
       await navigator.clipboard.writeText('// ' + lesson.title + '\n' + lesson.example);
       this.notify('Lesson example copied.');
-    } catch { this.notify('Clipboard unavailable. Select the example to copy it.'); }
+    } catch {
+      this.notify('Clipboard unavailable. Select the example to copy it.');
+    }
   }
 
   toggleComplete() {
