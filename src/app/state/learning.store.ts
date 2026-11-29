@@ -26,6 +26,7 @@ export class LearningStore extends EditorState implements OnDestroy {
       module.lessons.some((lesson) => lesson.id === this.selectedId()),
     )!,
   );
+  readonly bookmarks = signal<string[]>([]);
   readonly completed = signal<string[]>([]);
   readonly progress = computed(() =>
     Math.round((this.completed().length / this.lessons.length) * 100),
@@ -66,6 +67,7 @@ export class LearningStore extends EditorState implements OnDestroy {
     super(api);
     try {
       this.completed.set(storage.restore(this.lessons.map((lesson) => lesson.id)));
+      this.bookmarks.set(storage.bookmarks);
     } catch {
       this.notice.set('Browser storage is unavailable. You can still use the course.');
     }
@@ -222,6 +224,20 @@ export class LearningStore extends EditorState implements OnDestroy {
     this.notify('Solution loaded into the editor.');
   }
 
+  toggleBookmark() {
+    const id = this.selectedId();
+    this.bookmarks.update(ids => ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id]);
+    this.persist();
+  }
+
+  async copyExample() {
+    const lesson = this.selected();
+    try {
+      await navigator.clipboard.writeText('// ' + lesson.title + '\n' + lesson.example);
+      this.notify('Lesson example copied.');
+    } catch { this.notify('Clipboard unavailable. Select the example to copy it.'); }
+  }
+
   toggleComplete() {
     const id = this.selectedId();
     this.completed.update((ids) =>
@@ -281,6 +297,7 @@ export class LearningStore extends EditorState implements OnDestroy {
   }
   private persist() {
     try {
+      this.storage.bookmarks = this.bookmarks();
       this.storage.persist(this.completed());
     } catch {
       this.notify('Could not save to browser storage. Download your code to keep a copy.');

@@ -49,7 +49,7 @@
               >
                 <span class="lesson-dot" [class.done]="vm.completed().includes(lesson.id)">{{
                   vm.completed().includes(lesson.id) ? '✓' : ''
-                }}</span><span>{{ lesson.title }}</span>
+                }}</span><span>{{ lesson.title }} @if (vm.bookmarks().includes(lesson.id)) { <span aria-label="Bookmarked">★</span> }</span>
               </button>
             }
           </div>

@@ -50,6 +50,10 @@
     }
   </div>
   <div class="complete-row">
+    <button class="secondary" [attr.aria-pressed]="vm.bookmarks().includes(vm.selectedId())" (click)="vm.toggleBookmark()">
+      {{ vm.bookmarks().includes(vm.selectedId()) ? 'Bookmarked' : 'Bookmark lesson' }}
+    </button>
+    <button class="secondary" (click)="vm.copyExample()">Copy runnable example</button>
     <button
       class="primary"
       [class.completed]="vm.completed().includes(vm.selectedId())"

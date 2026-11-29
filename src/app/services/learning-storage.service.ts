@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 
 interface SavedState {
   completed: string[];
+  bookmarks?: string[];
   drafts: Record<string, string>;
   notes: Record<string, string>;
   lastLesson: string;
@@ -14,6 +15,7 @@ const STORAGE_KEY = 'go-lab-v1';
 export class LearningStorageService {
   private drafts: Record<string, string> = {};
   private notes: Record<string, string> = {};
+  bookmarks: string[] = [];
   lastLesson = '';
 
   restore(knownLessonIds: string[]): string[] {
@@ -21,6 +23,7 @@ export class LearningStorageService {
     if (!saved || typeof saved !== 'object') return [];
     this.drafts = this.stringRecord(saved.drafts);
     this.notes = this.stringRecord(saved.notes);
+    this.bookmarks = Array.isArray(saved.bookmarks) ? saved.bookmarks.filter(id => knownLessonIds.includes(id)) : [];
     this.lastLesson = typeof saved.lastLesson === 'string' ? saved.lastLesson : '';
     return Array.isArray(saved.completed)
       ? [...new Set(saved.completed.filter((id) => knownLessonIds.includes(id)))]
@@ -32,6 +35,7 @@ export class LearningStorageService {
       STORAGE_KEY,
       JSON.stringify({
         completed,
+        bookmarks: this.bookmarks,
         drafts: this.drafts,
         notes: this.notes,
         lastLesson: this.lastLesson,
